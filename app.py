@@ -4,6 +4,7 @@ import streamlit as st
 
 from loss_landscape import compute_gradient, compute_loss
 from optimizer import gradient_descent
+from src.visualization import plot_vector_field
 
 st.title("Loss Landscape Explorer")
 
@@ -29,3 +30,11 @@ ax.set_xlabel("weight 1")
 ax.set_ylabel("weight 2")
 ax.set_zlabel("loss")
 st.pyplot(fig)
+plt.close(fig)
+
+st.subheader("Gradient Vector Field (Quiver Plot)")
+vec_fig = plot_vector_field(
+    compute_loss, (-5.12, 5.12), (-5.12, 5.12), resolution=20, history=history
+)
+st.pyplot(vec_fig)
+plt.close(vec_fig)

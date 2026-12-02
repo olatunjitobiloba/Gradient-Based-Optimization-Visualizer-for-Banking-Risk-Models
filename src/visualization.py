@@ -1,4 +1,6 @@
+import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.figure import Figure
 
 
 def compute_vector_field(loss_fn, x_range, y_range, resolution=20, h=1e-5):
@@ -31,3 +33,45 @@ def compute_vector_field(loss_fn, x_range, y_range, resolution=20, h=1e-5):
             V[i, j] = (loss_fn(p_plus) - loss_fn(p_minus)) / (2.0 * h)
 
     return X, Y, U, V
+
+
+def plot_vector_field(
+    loss_fn,
+    x_range: tuple[float, float],
+    y_range: tuple[float, float],
+    resolution: int = 20,
+    h: float = 1e-5,
+    history: np.ndarray | list | None = None,
+) -> Figure:
+    """Plot loss contours with an overlaid gradient vector field quiver plot."""
+    X, Y, U, V = compute_vector_field(loss_fn, x_range, y_range, resolution=resolution, h=h)
+    Z = np.array(
+        [
+            [loss_fn(np.array([X[i, j], Y[i, j]], dtype=float)) for j in range(resolution)]
+            for i in range(resolution)
+        ]
+    )
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    contour = ax.contourf(X, Y, Z, levels=25, cmap="viridis", alpha=0.8)
+    fig.colorbar(contour, ax=ax, label="loss")
+    ax.quiver(X, Y, U, V, color="white", alpha=0.9)
+
+    if history is not None:
+        pts = np.asarray(history, dtype=float)
+        if pts.ndim == 2 and len(pts) > 0:
+            ax.plot(
+                pts[:, 0],
+                pts[:, 1],
+                color="red",
+                marker="o",
+                markersize=3,
+                linewidth=1.5,
+                label="Optimizer Path",
+            )
+            ax.legend()
+
+    ax.set_xlabel("weight 1")
+    ax.set_ylabel("weight 2")
+    ax.set_title("Gradient Vector Field & Loss Contours")
+    return fig

@@ -1,11 +1,16 @@
 import sys
 from pathlib import Path
 
+import matplotlib
 import numpy as np
+from matplotlib.figure import Figure
+from matplotlib.quiver import Quiver
+
+matplotlib.use("Agg")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from visualization import compute_vector_field
+from visualization import compute_vector_field, plot_vector_field
 
 
 def quadratic(x):
@@ -31,3 +36,30 @@ def test_vector_field_default_resolution_is_20():
     assert X.shape == (20, 20)
     assert U.shape == (20, 20)
     assert V.shape == (20, 20)
+
+
+def test_plot_vector_field_returns_figure_with_quiver():
+    import matplotlib.pyplot as plt
+
+    fig = plot_vector_field(quadratic, (-2.0, 2.0), (-2.0, 2.0), resolution=8)
+    try:
+        assert isinstance(fig, Figure)
+        assert len(fig.axes) >= 1
+        ax = fig.axes[0]
+        assert any(isinstance(artist, Quiver) for artist in ax.collections)
+    finally:
+        plt.close(fig)
+
+
+def test_plot_vector_field_with_history_overlays_path():
+    import matplotlib.pyplot as plt
+
+    history = np.array([[-1.5, 1.5], [-0.5, 0.5], [0.0, 0.0]])
+    fig = plot_vector_field(
+        quadratic, (-2.0, 2.0), (-2.0, 2.0), resolution=8, history=history
+    )
+    try:
+        ax = fig.axes[0]
+        assert len(ax.lines) >= 1
+    finally:
+        plt.close(fig)
