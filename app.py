@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
 
+from diagnostics import record_loss_history, render_convergence_chart
 from loss_landscape import compute_gradient, compute_loss
 from optimizer import gradient_descent
 from src.visualization import plot_vector_field
@@ -38,3 +39,6 @@ vec_fig = plot_vector_field(
 )
 st.pyplot(vec_fig)
 plt.close(vec_fig)
+
+loss_history = record_loss_history(compute_loss, history)
+render_convergence_chart(loss_history)
